@@ -1,8 +1,10 @@
 br\com\ifba\login\view\TelaDeCadastro.class
 br\com\ifba\funcionario\entity\Funcionario.class
 br\com\ifba\livro\view\telaDeEdicao.class
+br\com\ifba\livro\exception\LivroNaoEncontradoException.class
 br\com\ifba\cliente\entity\Cliente.class
 br\com\ifba\cliente\interfaces\Autenticavel.class
+br\com\ifba\infrastructure\util\JPAUtil.class
 br\com\ifba\livro\view\telaListagem.class
 br\com\ifba\pessoa\entity\GeneroPessoa.class
 br\com\ifba\livro\entity\Livro.class
