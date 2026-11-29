@@ -4,22 +4,45 @@
  */
 package br.com.ifba.livro.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 /**
  *
  * @author luids
  */
+@Entity
+@Table(name = "livros")
 public class Livro {
+    //Somente o isbn deve ser unique = true, pois cada livro tem um isbn proprio
+    @Column(name = "nome", nullable = false, unique = false)
     private String nome ;
+    @Column(name = "escritor", nullable = false, unique = false)
     private String escritor;
+    @Column(name = "isbn", nullable = false, unique = true)
     private String isbn;
+    @Column(name = "valor", nullable = false, unique = false)
+    private long valor;
+    @Column(name = "quantidade", nullable = false, unique = false)
     private int quantidade;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
     
-    public Livro (String nome, String isbn, String escritor){
+    public Livro (String nome, String isbn, String escritor, Long valor){
         this.isbn = isbn;
         this.nome = nome;
         this.escritor = escritor;
+        this.valor = valor;
     }
     
+    public Livro (){
+        
+    }
     
     public void setNome(String nome) {
         this.nome = nome;
@@ -37,6 +60,11 @@ public class Livro {
         this.quantidade = quantidade;
     }
 
+    public void setValor(long valor) {
+        this.valor = valor;
+    }
+
+    
     public String getNome() {
         return nome;
     }
@@ -51,6 +79,18 @@ public class Livro {
 
     public int getQuantidade() {
         return quantidade;
+    }
+
+    public long getValor() {
+        return valor;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getId() {
+        return id;
     }
     
     

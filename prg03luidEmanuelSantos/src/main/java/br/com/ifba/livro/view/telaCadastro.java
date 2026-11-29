@@ -4,6 +4,10 @@
  */
 package br.com.ifba.livro.view;
 
+import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.entity.Livro;
+import jakarta.persistence.EntityManager;
+
 /**
  *
  * @author luids
@@ -30,56 +34,63 @@ public class telaCadastro extends javax.swing.JFrame {
 
         lblNome = new javax.swing.JLabel();
         lblIsbn = new javax.swing.JLabel();
-        lblAutor = new javax.swing.JLabel();
+        lblEscritor = new javax.swing.JLabel();
         lblValor = new javax.swing.JLabel();
         lblInforme = new javax.swing.JLabel();
         txtNome = new javax.swing.JTextField();
         txtValor = new javax.swing.JTextField();
         txtIsbn = new javax.swing.JTextField();
-        txtAutor = new javax.swing.JTextField();
+        txtEscritor = new javax.swing.JTextField();
         btnCadastrar = new javax.swing.JButton();
         btnCancelat = new javax.swing.JButton();
+        lblValor1 = new javax.swing.JLabel();
+        txtValor1 = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblNome.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblNome.setText("Nome: ");
-        getContentPane().add(lblNome, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 50, 37));
+        getContentPane().add(lblNome, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 70, 50, 37));
 
         lblIsbn.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblIsbn.setText("Isbn:");
-        getContentPane().add(lblIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 50, 38));
+        getContentPane().add(lblIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, 50, 38));
 
-        lblAutor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblAutor.setText("Autor:");
-        getContentPane().add(lblAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 210, 50, 40));
+        lblEscritor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblEscritor.setText("Escritor");
+        getContentPane().add(lblEscritor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 170, 50, 40));
 
         lblValor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblValor.setText("Valor:");
-        getContentPane().add(lblValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 260, 50, 37));
+        getContentPane().add(lblValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 220, 50, 37));
 
         lblInforme.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        lblInforme.setText("Infome os dados do livro");
-        getContentPane().add(lblInforme, new org.netbeans.lib.awtextra.AbsoluteConstraints(175, 21, -1, 52));
+        lblInforme.setText("Informe os dados do livro");
+        getContentPane().add(lblInforme, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 0, -1, 52));
 
         txtNome.addActionListener(this::txtNomeActionPerformed);
-        getContentPane().add(txtNome, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 110, 287, 37));
-        getContentPane().add(txtValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 260, 290, 40));
+        getContentPane().add(txtNome, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 70, 287, 37));
+        getContentPane().add(txtValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 220, 290, 40));
 
         txtIsbn.addActionListener(this::txtIsbnActionPerformed);
-        getContentPane().add(txtIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 160, 290, 40));
+        getContentPane().add(txtIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 120, 290, 40));
 
-        txtAutor.addActionListener(this::txtAutorActionPerformed);
-        getContentPane().add(txtAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 210, 290, 40));
+        txtEscritor.addActionListener(this::txtEscritorActionPerformed);
+        getContentPane().add(txtEscritor, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 170, 290, 40));
 
         btnCadastrar.setText("Cadastrar");
         btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
-        getContentPane().add(btnCadastrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 330, 100, 50));
+        getContentPane().add(btnCadastrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 350, 100, 50));
 
         btnCancelat.setText("Cancelar");
         btnCancelat.addActionListener(this::btnCancelatActionPerformed);
-        getContentPane().add(btnCancelat, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 330, 100, 50));
+        getContentPane().add(btnCancelat, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 350, 100, 50));
+
+        lblValor1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblValor1.setText("Quantidade:");
+        getContentPane().add(lblValor1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 270, 80, 37));
+        getContentPane().add(txtValor1, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 270, 290, 40));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -93,16 +104,47 @@ public class telaCadastro extends javax.swing.JFrame {
     }//GEN-LAST:event_txtIsbnActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        // TODO add your handling code here:
+       // Abre o EntityManager para salvar o novo livro
+    EntityManager entityManager = JPAUtil.getEntityManager();
+    try {
+        // Converte o valor e monta o objeto Livro com os dados da tela
+        long valor = Long.parseLong(txtValor.getText().trim());
+        Livro livro = new Livro(txtNome.getText(), txtIsbn.getText(), txtEscritor.getText(), valor);
+
+        // Salva o livro no banco dentro de uma transação
+        entityManager.getTransaction().begin();
+        entityManager.persist(livro);
+        entityManager.getTransaction().commit();
+
+        // Fecha a tela de cadastro após salvar
+        dispose();
+    } catch (NumberFormatException ex) {
+        // Desfaz a transação se estiver aberta e avisa que o valor é inválido
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, "Digite um valor numérico válido para o livro.");
+    } catch (Exception ex) {
+        // Desfaz a transação se estiver aberta e exibe erro inesperado
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao cadastrar livro: " + ex.getMessage());
+    } finally {
+        // Fecha o EntityManager sempre ao final
+        if (entityManager.isOpen()) {
+            entityManager.close();
+        }
+    }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelatActionPerformed
-        // TODO add your handling code here:
+          dispose();
     }//GEN-LAST:event_btnCancelatActionPerformed
 
-    private void txtAutorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtAutorActionPerformed
+    private void txtEscritorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEscritorActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtAutorActionPerformed
+    }//GEN-LAST:event_txtEscritorActionPerformed
 
     /**
      * @param args the command line arguments
@@ -132,14 +174,16 @@ public class telaCadastro extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;
     private javax.swing.JButton btnCancelat;
-    private javax.swing.JLabel lblAutor;
+    private javax.swing.JLabel lblEscritor;
     private javax.swing.JLabel lblInforme;
     private javax.swing.JLabel lblIsbn;
     private javax.swing.JLabel lblNome;
     private javax.swing.JLabel lblValor;
-    private javax.swing.JTextField txtAutor;
+    private javax.swing.JLabel lblValor1;
+    private javax.swing.JTextField txtEscritor;
     private javax.swing.JTextField txtIsbn;
     private javax.swing.JTextField txtNome;
     private javax.swing.JTextField txtValor;
+    private javax.swing.JTextField txtValor1;
     // End of variables declaration//GEN-END:variables
 }

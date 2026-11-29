@@ -4,6 +4,11 @@
  */
 package br.com.ifba.livro.view;
 
+import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.entity.Livro;
+import br.com.ifba.livro.exception.LivroNaoEncontradoException;
+import jakarta.persistence.EntityManager;
+
 /**
  *
  * @author luids
@@ -15,9 +20,30 @@ public class telaDeEdicao extends javax.swing.JFrame {
     /**
      * Creates new form telaDeEdicao
      */
+    
+  private String isbnAlvo;     
     public telaDeEdicao() {
         initComponents();
     }
+
+    public telaDeEdicao(String isbn) {
+        initComponents();
+        this.isbnAlvo = isbn != null ? isbn.trim() : null;
+    }
+    private Livro buscarLivroPorIsbn(EntityManager entityManager, String isbn) {
+    java.util.List<Livro> resultados = entityManager
+            .createQuery("SELECT l FROM Livro l WHERE l.isbn = :isbn", Livro.class)
+            .setParameter("isbn", isbn)
+            .getResultList();
+
+    if (resultados.isEmpty()) {
+        throw new LivroNaoEncontradoException("ISBN " + isbn);
+    }
+
+    return resultados.get(0);
+}
+  
+  
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -32,10 +58,8 @@ public class telaDeEdicao extends javax.swing.JFrame {
         lblNovoNome = new javax.swing.JLabel();
         lblNovoAutor = new javax.swing.JLabel();
         txtNovoAutor = new javax.swing.JTextField();
-        lblNovoIsbn = new javax.swing.JLabel();
-        txtNovoIsbn = new javax.swing.JTextField();
-        txtNovoIsbn1 = new javax.swing.JTextField();
-        lblNovoIsbn1 = new javax.swing.JLabel();
+        txtNovoValor = new javax.swing.JTextField();
+        lblNovoValor = new javax.swing.JLabel();
         btnAtualizar = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
 
@@ -52,35 +76,27 @@ public class telaDeEdicao extends javax.swing.JFrame {
 
         lblNovoAutor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblNovoAutor.setText("Novo autor:");
-        getContentPane().add(lblNovoAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, 81, 40));
+        getContentPane().add(lblNovoAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 81, 40));
 
         txtNovoAutor.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         txtNovoAutor.addActionListener(this::txtNovoAutorActionPerformed);
-        getContentPane().add(txtNovoAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 120, 344, 43));
+        getContentPane().add(txtNovoAutor, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 160, 344, 43));
 
-        lblNovoIsbn.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblNovoIsbn.setText("Novo ISBN:");
-        getContentPane().add(lblNovoIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 80, -1));
+        txtNovoValor.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        txtNovoValor.addActionListener(this::txtNovoValorActionPerformed);
+        getContentPane().add(txtNovoValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 260, 344, 43));
 
-        txtNovoIsbn.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        txtNovoIsbn.addActionListener(this::txtNovoIsbnActionPerformed);
-        getContentPane().add(txtNovoIsbn, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 190, 344, 43));
-
-        txtNovoIsbn1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        txtNovoIsbn1.addActionListener(this::txtNovoIsbn1ActionPerformed);
-        getContentPane().add(txtNovoIsbn1, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 260, 344, 43));
-
-        lblNovoIsbn1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblNovoIsbn1.setText("Novo valor:");
-        getContentPane().add(lblNovoIsbn1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 280, 80, -1));
+        lblNovoValor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblNovoValor.setText("Novo valor:");
+        getContentPane().add(lblNovoValor, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 280, 80, -1));
 
         btnAtualizar.setText("Atualizar");
         btnAtualizar.addActionListener(this::btnAtualizarActionPerformed);
-        getContentPane().add(btnAtualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 340, 120, 50));
+        getContentPane().add(btnAtualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 340, 120, 50));
 
         btnCancelar.setText("Cancelar");
         btnCancelar.addActionListener(this::btnCancelarActionPerformed);
-        getContentPane().add(btnCancelar, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 340, 120, 50));
+        getContentPane().add(btnCancelar, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 340, 120, 50));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -93,20 +109,67 @@ public class telaDeEdicao extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNovoAutorActionPerformed
 
-    private void txtNovoIsbnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNovoIsbnActionPerformed
+    private void txtNovoValorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNovoValorActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtNovoIsbnActionPerformed
-
-    private void txtNovoIsbn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNovoIsbn1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNovoIsbn1ActionPerformed
+    }//GEN-LAST:event_txtNovoValorActionPerformed
 
     private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
-        // TODO add your handling code here:
+    
+ // Impede continuar se não houver ISBN informado
+    if (isbnAlvo == null || isbnAlvo.isBlank()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "ISBN do livro não informado.");
+        return;
+    }
+
+    // Abre o EntityManager para buscar e atualizar o livro
+    EntityManager entityManager = JPAUtil.getEntityManager();
+    try {
+        // Converte o novo valor informado para número
+        long novoValor = Long.parseLong(txtNovoValor.getText().trim());
+
+        // Busca o livro pelo ISBN (lança exceção se não encontrar)
+        Livro livro = buscarLivroPorIsbn(entityManager, isbnAlvo);
+
+        // Atualiza os campos com os novos valores da tela
+        livro.setNome(txtNovoNome.getText());
+        livro.setEscritor(txtNovoAutor.getText());
+        livro.setValor(novoValor);
+
+        // Salva a alteração no banco dentro de uma transação
+        entityManager.getTransaction().begin();
+        entityManager.merge(livro);
+        entityManager.getTransaction().commit();
+
+        // Fecha a janela de edição após salvar
+        dispose();
+    } catch (LivroNaoEncontradoException ex) {
+        // Desfaz a transação se estiver aberta e mostra o erro do livro não encontrado
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+    } catch (NumberFormatException ex) {
+        // Desfaz a transação se estiver aberta e avisa que o valor é inválido
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, "Digite um valor numérico válido para o livro.");
+    } catch (Exception ex) {
+        // Desfaz a transação se estiver aberta e exibe erro inesperado
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao atualizar o livro: " + ex.getMessage());
+    } finally {
+        // Fecha o EntityManager sempre ao final
+        if (entityManager.isOpen()) {
+            entityManager.close();
+        }
+    }
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        // TODO add your handling code here:
+        dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     /**
@@ -138,12 +201,10 @@ public class telaDeEdicao extends javax.swing.JFrame {
     private javax.swing.JButton btnAtualizar;
     private javax.swing.JButton btnCancelar;
     private javax.swing.JLabel lblNovoAutor;
-    private javax.swing.JLabel lblNovoIsbn;
-    private javax.swing.JLabel lblNovoIsbn1;
     private javax.swing.JLabel lblNovoNome;
+    private javax.swing.JLabel lblNovoValor;
     private javax.swing.JTextField txtNovoAutor;
-    private javax.swing.JTextField txtNovoIsbn;
-    private javax.swing.JTextField txtNovoIsbn1;
     private javax.swing.JTextField txtNovoNome;
+    private javax.swing.JTextField txtNovoValor;
     // End of variables declaration//GEN-END:variables
 }

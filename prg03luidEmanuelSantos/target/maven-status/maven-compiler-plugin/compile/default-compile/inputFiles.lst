@@ -2,7 +2,9 @@ C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanu
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\cliente\interfaces\Autenticavel.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\compra\entity\Compra.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\funcionario\entity\Funcionario.java
+C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\infrastructure\util\JPAUtil.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\livro\entity\Livro.java
+C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\livro\exception\LivroNaoEncontradoException.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\livro\view\telaCadastro.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\livro\view\telaDeEdicao.java
 C:\Users\luids\OneDrive\Documentos\prg03LuidEmanuelSantosDosAnjos\prg03luidEmanuelSantos\src\main\java\br\com\ifba\livro\view\telaListagem.java
