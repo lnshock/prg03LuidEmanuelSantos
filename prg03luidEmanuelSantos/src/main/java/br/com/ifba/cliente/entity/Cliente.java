@@ -8,16 +8,23 @@
     import br.com.ifba.cliente.interfaces.Autenticavel;
     import br.com.ifba.pessoa.entity.GeneroPessoa;
     import br.com.ifba.pessoa.entity.Pessoa;
+    import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+    import jakarta.persistence.Table;
 
     /**
      *
      * @author luids
      */
+    @Entity
+    @Table(name = "cliente")
     public class Cliente extends Pessoa implements Autenticavel {
-
-
-
-         //Construtor sem parametros
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
+        //Construtor sem parametros
         public Cliente() {
             
         }

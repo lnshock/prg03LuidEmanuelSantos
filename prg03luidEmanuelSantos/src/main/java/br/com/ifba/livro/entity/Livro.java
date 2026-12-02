@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
  * @author luids
  */
 @Entity
-@Table(name = "livros")
+@Table(name = "livro")
 public class Livro {
     //Somente o isbn deve ser unique = true, pois cada livro tem um isbn proprio
     @Column(name = "nome", nullable = false, unique = false)
