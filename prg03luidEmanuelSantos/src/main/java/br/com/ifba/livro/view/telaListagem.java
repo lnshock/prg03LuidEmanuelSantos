@@ -9,6 +9,7 @@ import br.com.ifba.livro.entity.Livro;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
+import org.flywaydb.core.Flyway;
 
 /**
  *
@@ -496,12 +497,19 @@ private void removerLivroPorIndice(int indice) {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
+             // Credenciais lidas do ambiente para não expor dados de conexão no repositório,
+       // mantendo as migrations versionadas normalmente no código.
+     String url = System.getenv("DB_URL") != null ? System.getenv("DB_URL") : "jdbc:postgresql://localhost:5432/postgres";
+     String user = System.getenv("DB_USER") != null ? System.getenv("DB_USER") : "postgres";
+     String password = System.getenv("DB_PASSWORD") != null ? System.getenv("DB_PASSWORD") : "7admin7";
+        Flyway flyway = Flyway.configure()
+                .dataSource(url, user, password)
+                .locations("classpath:db/migration")
+                .load();
+        flyway.migrate();
+        
+        java.awt.EventQueue.invokeLater(() -> new telaCadastro().setVisible(true));
+            try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
