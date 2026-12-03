@@ -5,9 +5,13 @@
 package br.com.ifba.livro.view;
 
 import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.dao.LivroDao;
 import br.com.ifba.livro.entity.Livro;
+import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
+import br.com.ifba.livro.exception.PersistenciaException;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.flywaydb.core.Flyway;
 
@@ -27,22 +31,18 @@ public class telaListagem extends javax.swing.JFrame {
         carregarLivros();
         
     }
-   // Guarda a lista de livros carregados
+ // Guarda a instância do DAO e a lista de livros carregados
+private final LivroDao livroDao = new LivroDao();
 private List<Livro> livrosCarregados;
 
 public void carregarLivros() {
-    // Abre o EntityManager e busca todos os livros da entidade Livro
-    EntityManager entityManager = JPAUtil.getEntityManager();
     try {
-        livrosCarregados = entityManager
-                .createQuery("SELECT l FROM Livro l", Livro.class)
-                .getResultList();
+        // Busca todos os livros cadastrados usando o DAO
+        livrosCarregados = livroDao.findAll();
 
-        // Limpa as linhas atuais da tabela antes de preencher de novo
+        // Limpa e preenche a tabela com os livros retornados
         DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
         modelo.setRowCount(0);
-
-        // Adiciona cada livro como uma linha na tabela
         for (Livro livro : livrosCarregados) {
             modelo.addRow(new Object[]{
                 livro.getNome(),
@@ -51,65 +51,11 @@ public void carregarLivros() {
                 livro.getValor()
             });
         }
-
-        // Atualiza quais botões ficam ativos ou desativados
+        // Habilita ou desabilita os botões conforme a quantidade de linhas
         atualizarBotoesLinha();
-    } catch (Exception ex) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao carregar livros: " + ex.getMessage());
-    } finally {
-        // Fecha a conexão sempre ao final
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
-    }
-}
-
-private void pesquisarLivros() {
-    // Pega o texto digitado na busca sem espaços extras nas pontas
-    String termo = txtPesquisar.getText().trim();
-
-    // Se estiver vazio, volta a listar todos os livros
-    if (termo.isEmpty()) {
-        carregarLivros();
-        return;
-    }
-
-    // Abre o EntityManager para buscar livros filtrados por nome, autor ou ISBN com JPQL
-    EntityManager entityManager = JPAUtil.getEntityManager();
-    try {
-        livrosCarregados = entityManager
-                .createQuery(
-                        "SELECT l FROM Livro l WHERE LOWER(l.nome) LIKE LOWER(:termo) "
-                        + "OR LOWER(l.escritor) LIKE LOWER(:termo) "
-                        + "OR LOWER(l.isbn) LIKE LOWER(:termo)",
-                        Livro.class
-                )
-                .setParameter("termo", "%" + termo + "%")
-                .getResultList();
-
-        // Limpa e preenche a tabela com o resultado da busca
-        DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
-        modelo.setRowCount(0);
-
-        for (Livro livro : livrosCarregados) {
-            modelo.addRow(new Object[]{
-                livro.getNome(),
-                livro.getEscritor(),
-                livro.getIsbn(),
-                livro.getValor()
-            });
-        }
-
-        // Atualiza os botões de editar e remover conforme a quantidade filtrada
-        atualizarBotoesLinha();
-    } catch (Exception ex) {
-        // Exibe mensagem de erro caso a consulta falhe
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao pesquisar livros: " + ex.getMessage());
-    } finally {
-        // Fecha o EntityManager sempre ao final
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
+    } catch (PersistenciaException ex) {
+        // Exibe mensagem caso ocorra falha ao consultar os dados
+        JOptionPane.showMessageDialog(null, "Erro ao carregar livros: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 }
 
@@ -125,12 +71,29 @@ public void abrirTelaEdicaoSelecionada() {
 
 // Abre a tela de edição pegando o ISBN do livro na posição do botão clicado
 private void editarLivroPorIndice(int indice) {
-    if (livrosCarregados != null && indice >= 0 && indice < livrosCarregados.size()) {
+        // Garante que o índice é válido na lista carregada
+        if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
+            return;
+        }
+
+        // Recupera o ISBN do livro correspondente à linha/botão clicado
         String isbn = livrosCarregados.get(indice).getIsbn();
+        if (isbn == null || isbn.isBlank()) {
+            JOptionPane.showMessageDialog(null, "Livro sem ISBN válido para edição.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Abre a tela de edição e aguarda o fechamento para recarregar a tabela
         telaDeEdicao tela = new telaDeEdicao(isbn);
+        tela.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                // Dispara quando a tela de edição é fechada (dispose) para atualizar os dados na listagem
+                carregarLivros();
+            }
+        });
         tela.setVisible(true);
     }
-}
 
 // Agrupa os botões fixos de editar e remover na ordem das 7 linhas
 private void atualizarBotoesLinha() {
@@ -149,7 +112,6 @@ private void atualizarBotoesLinha() {
         botoesDelete[i].setEnabled(temLivro);
     }
 }
-
 private void removerLivroPorIndice(int indice) {
     if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
         return;
@@ -157,40 +119,25 @@ private void removerLivroPorIndice(int indice) {
 
     // Pede confirmação antes de excluir o livro selecionado
     Livro livroSelecionado = livrosCarregados.get(indice);
-    int confirmacao = javax.swing.JOptionPane.showConfirmDialog(
+    int confirmacao = JOptionPane.showConfirmDialog(
             this,
             "Deseja realmente remover o livro \"" + livroSelecionado.getNome() + "\"?",
             "Confirmar remoção",
-            javax.swing.JOptionPane.YES_NO_OPTION
+            JOptionPane.YES_NO_OPTION
     );
 
-    if (confirmacao != javax.swing.JOptionPane.YES_OPTION) {
+    if (confirmacao != JOptionPane.YES_OPTION) {
         return;
     }
 
-    // Remove o livro dentro de uma transação com rollback em caso de erro
-    EntityManager entityManager = JPAUtil.getEntityManager();
     try {
-        entityManager.getTransaction().begin();
-        Livro livroGerenciado = entityManager.find(Livro.class, livroSelecionado.getId());
-        if (livroGerenciado != null) {
-            entityManager.remove(livroGerenciado);
-        }
-        entityManager.getTransaction().commit();
-
-        // Recarrega a tabela e os botões após a exclusão
+        // Remove o livro via DAO e recarrega a tabela
+        livroDao.delete(livroSelecionado);
         carregarLivros();
-    } catch (Exception ex) {
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
-        }
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao remover livro: " + ex.getMessage());
-    } finally {
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
+    } catch (PersistenciaException ex) {
+        // Exibe mensagem caso ocorra falha na exclusão
+        JOptionPane.showMessageDialog(null, "Erro ao remover livro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
-
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -418,7 +365,7 @@ private void removerLivroPorIndice(int indice) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtPesquisarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPesquisarActionPerformed
-        pesquisarLivros();
+        
     }//GEN-LAST:event_txtPesquisarActionPerformed
 
     private void btnEditar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditar1ActionPerformed
@@ -427,7 +374,34 @@ private void removerLivroPorIndice(int indice) {
     }//GEN-LAST:event_btnEditar1ActionPerformed
 
     private void btnPesquisarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesquisarActionPerformed
-        pesquisarLivros();
+          // Pega o ISBN digitado sem espaços extras nas pontas
+        String isbn = txtPesquisar.getText().trim();
+
+        // Se estiver vazio, recarrega todos os livros na tabela
+        if (isbn.isEmpty()) {
+            carregarLivros();
+            return;
+        }
+
+        try {
+            // Busca o livro pelo ISBN usando o DAO
+            Livro encontrado = livroDao.findByIsbn(isbn);
+
+            // Atualiza a lista e exibe apenas o livro encontrado na tabela
+            livrosCarregados = List.of(encontrado);
+            DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
+            modelo.setRowCount(0);
+            modelo.addRow(new Object[]{
+                encontrado.getNome(),
+                encontrado.getEscritor(),
+                encontrado.getIsbn(),
+                encontrado.getValor()
+            });
+            atualizarBotoesLinha();
+        } catch (IsbnNaoEncontradoException | PersistenciaException ex) {
+            // Exibe mensagem caso o ISBN não exista ou ocorra erro na consulta
+            JOptionPane.showMessageDialog(null, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnPesquisarActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed

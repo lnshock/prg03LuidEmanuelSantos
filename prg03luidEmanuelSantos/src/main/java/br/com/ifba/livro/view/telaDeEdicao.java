@@ -5,9 +5,14 @@
 package br.com.ifba.livro.view;
 
 import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.dao.LivroDao;
+import br.com.ifba.livro.dao.LivroIDao;
 import br.com.ifba.livro.entity.Livro;
+import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
 import br.com.ifba.livro.exception.LivroNaoEncontradoException;
+import br.com.ifba.livro.exception.PersistenciaException;
 import jakarta.persistence.EntityManager;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -30,21 +35,6 @@ public class telaDeEdicao extends javax.swing.JFrame {
         initComponents();
         this.isbnAlvo = isbn != null ? isbn.trim() : null;
     }
-    private Livro buscarLivroPorIsbn(EntityManager entityManager, String isbn) {
-    java.util.List<Livro> resultados = entityManager
-            .createQuery("SELECT l FROM Livro l WHERE l.isbn = :isbn", Livro.class)
-            .setParameter("isbn", isbn)
-            .getResultList();
-
-    if (resultados.isEmpty()) {
-        throw new LivroNaoEncontradoException("ISBN " + isbn);
-    }
-
-    return resultados.get(0);
-}
-  
-  
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -115,57 +105,38 @@ public class telaDeEdicao extends javax.swing.JFrame {
 
     private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
     
- // Impede continuar se não houver ISBN informado
-    if (isbnAlvo == null || isbnAlvo.isBlank()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "ISBN do livro não informado.");
-        return;
-    }
-
-    // Abre o EntityManager para buscar e atualizar o livro
-    EntityManager entityManager = JPAUtil.getEntityManager();
-    try {
-        // Converte o novo valor informado para número
-        long novoValor = Long.parseLong(txtNovoValor.getText().trim());
-
-        // Busca o livro pelo ISBN (lança exceção se não encontrar)
-        Livro livro = buscarLivroPorIsbn(entityManager, isbnAlvo);
-
-        // Atualiza os campos com os novos valores da tela
-        livro.setNome(txtNovoNome.getText());
-        livro.setEscritor(txtNovoAutor.getText());
-        livro.setValor(novoValor);
-
-        // Salva a alteração no banco dentro de uma transação
-        entityManager.getTransaction().begin();
-        entityManager.merge(livro);
-        entityManager.getTransaction().commit();
-
-        // Fecha a janela de edição após salvar
-        dispose();
-    } catch (LivroNaoEncontradoException ex) {
-        // Desfaz a transação se estiver aberta e mostra o erro do livro não encontrado
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
+if (this.isbnAlvo == null || this.isbnAlvo.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "ISBN do livro não informado para edição.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
         }
-        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
-    } catch (NumberFormatException ex) {
-        // Desfaz a transação se estiver aberta e avisa que o valor é inválido
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
+
+        String novoNome = txtNovoNome.getText().trim();
+        String novoAutor = txtNovoAutor.getText().trim();
+        String valorTexto = txtNovoValor.getText().trim();
+
+        if (novoNome.isEmpty() || novoAutor.isEmpty() || valorTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Preencha novo nome, novo autor e novo valor.", "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+            return;
         }
-        javax.swing.JOptionPane.showMessageDialog(this, "Digite um valor numérico válido para o livro.");
-    } catch (Exception ex) {
-        // Desfaz a transação se estiver aberta e exibe erro inesperado
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
+
+        try {
+            long novoValor = Long.parseLong(valorTexto);
+
+            LivroDao livroDao = new LivroDao();
+            Livro livro = livroDao.findByIsbn(this.isbnAlvo);
+
+            livro.setNome(novoNome);
+            livro.setEscritor(novoAutor);
+            livro.setValor(novoValor);
+            livroDao.update(livro);
+
+            JOptionPane.showMessageDialog(this, "Livro atualizado com sucesso!");
+            dispose();
+        } catch (IsbnNaoEncontradoException | PersistenciaException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Informe um valor numérico válido.", "Erro", JOptionPane.WARNING_MESSAGE);
         }
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao atualizar o livro: " + ex.getMessage());
-    } finally {
-        // Fecha o EntityManager sempre ao final
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
-    }
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed

@@ -4,6 +4,8 @@ import br.com.ifba.cliente.entity.Cliente;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import br.com.ifba.pessoa.entity.RepositorioPessoaEmMemoria;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
