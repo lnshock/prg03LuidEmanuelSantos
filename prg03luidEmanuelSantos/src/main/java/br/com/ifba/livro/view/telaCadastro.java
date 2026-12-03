@@ -5,8 +5,13 @@
 package br.com.ifba.livro.view;
 
 import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.dao.LivroDao;
+import br.com.ifba.livro.dao.LivroIDao;
 import br.com.ifba.livro.entity.Livro;
+import br.com.ifba.livro.exception.PersistenciaException;
 import jakarta.persistence.EntityManager;
+import javax.swing.JOptionPane;
+
 
 /**
  *
@@ -104,42 +109,29 @@ public class telaCadastro extends javax.swing.JFrame {
     }//GEN-LAST:event_txtIsbnActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-       // Abre o EntityManager para salvar o novo livro
-    EntityManager entityManager = JPAUtil.getEntityManager();
-    try {
-        // Converte o valor e monta o objeto Livro com os dados da tela
-        long valor = Long.parseLong(txtValor.getText().trim());
-        Livro livro = new Livro(txtNome.getText(), txtIsbn.getText(), txtEscritor.getText(), valor);
+        try {
+            // Converte o valor digitado para long e cria o objeto Livro
+            long valor = Long.parseLong(txtValor.getText().trim());
+            Livro livro = new Livro(txtNome.getText(), txtIsbn.getText(), txtEscritor.getText(), valor);
 
-        // Salva o livro no banco dentro de uma transação
-        entityManager.getTransaction().begin();
-        entityManager.persist(livro);
-        entityManager.getTransaction().commit();
+            // Salva usando o DAO específico que herda o save do GenericDao
+            LivroIDao livroDao = new LivroDao();
+            livroDao.save(livro);
 
-        // Fecha a tela de cadastro após salvar
-        dispose();
-    } catch (NumberFormatException ex) {
-        // Desfaz a transação se estiver aberta e avisa que o valor é inválido
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
+            javax.swing.JOptionPane.showMessageDialog(this, "Livro cadastrado com sucesso!");
+            dispose();
+        } catch (PersistenciaException e) {
+            // Exibe erro de persistência lançado pelo DAO
+            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", javax.swing.JOptionPane.ERROR_MESSAGE);
+        } catch (NumberFormatException e) {
+            // Trata caso o campo de valor não tenha um número válido
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe um valor numérico válido.", "Erro", javax.swing.JOptionPane.WARNING_MESSAGE);
         }
-        javax.swing.JOptionPane.showMessageDialog(this, "Digite um valor numérico válido para o livro.");
-    } catch (Exception ex) {
-        // Desfaz a transação se estiver aberta e exibe erro inesperado
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
-        }
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao cadastrar livro: " + ex.getMessage());
-    } finally {
-        // Fecha o EntityManager sempre ao final
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
-    }
+            
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelatActionPerformed
-          dispose();
+         dispose();
     }//GEN-LAST:event_btnCancelatActionPerformed
 
     private void txtEscritorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEscritorActionPerformed

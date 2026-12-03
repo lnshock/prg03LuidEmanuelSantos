@@ -5,9 +5,14 @@
 package br.com.ifba.livro.view;
 
 import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.dao.LivroDao;
+import br.com.ifba.livro.dao.LivroIDao;
 import br.com.ifba.livro.entity.Livro;
+import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
 import br.com.ifba.livro.exception.LivroNaoEncontradoException;
+import br.com.ifba.livro.exception.PersistenciaException;
 import jakarta.persistence.EntityManager;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -114,58 +119,25 @@ public class telaDeEdicao extends javax.swing.JFrame {
     }//GEN-LAST:event_txtNovoValorActionPerformed
 
     private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
-    
- // Impede continuar se não houver ISBN informado
-    if (isbnAlvo == null || isbnAlvo.isBlank()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "ISBN do livro não informado.");
-        return;
-    }
-
-    // Abre o EntityManager para buscar e atualizar o livro
-    EntityManager entityManager = JPAUtil.getEntityManager();
     try {
-        // Converte o novo valor informado para número
-        long novoValor = Long.parseLong(txtNovoValor.getText().trim());
+            // Busca o livro pelo ISBN alvo via DAO e converte o novo valor
+            LivroIDao livroDao = new LivroDao();
+            Livro livro = livroDao.findByIsbn(this.isbnAlvo);
+            long novoValor = Long.parseLong(txtNovoValor.getText().trim());
 
-        // Busca o livro pelo ISBN (lança exceção se não encontrar)
-        Livro livro = buscarLivroPorIsbn(entityManager, isbnAlvo);
+            // Atualiza os campos e salva via GenericDao.update
+            livro.setNome(txtNovoNome.getText());
+            livro.setEscritor(txtNovoAutor.getText());
+            livro.setValor(novoValor);
+            livroDao.update(livro);
 
-        // Atualiza os campos com os novos valores da tela
-        livro.setNome(txtNovoNome.getText());
-        livro.setEscritor(txtNovoAutor.getText());
-        livro.setValor(novoValor);
-
-        // Salva a alteração no banco dentro de uma transação
-        entityManager.getTransaction().begin();
-        entityManager.merge(livro);
-        entityManager.getTransaction().commit();
-
-        // Fecha a janela de edição após salvar
-        dispose();
-    } catch (LivroNaoEncontradoException ex) {
-        // Desfaz a transação se estiver aberta e mostra o erro do livro não encontrado
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
+            JOptionPane.showMessageDialog(null, "Livro atualizado com sucesso!");
+            dispose();
+        } catch (IsbnNaoEncontradoException | PersistenciaException e) {
+            JOptionPane.showMessageDialog(null, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Informe um valor numérico válido.", "Erro", JOptionPane.WARNING_MESSAGE);
         }
-        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
-    } catch (NumberFormatException ex) {
-        // Desfaz a transação se estiver aberta e avisa que o valor é inválido
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
-        }
-        javax.swing.JOptionPane.showMessageDialog(this, "Digite um valor numérico válido para o livro.");
-    } catch (Exception ex) {
-        // Desfaz a transação se estiver aberta e exibe erro inesperado
-        if (entityManager.getTransaction().isActive()) {
-            entityManager.getTransaction().rollback();
-        }
-        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao atualizar o livro: " + ex.getMessage());
-    } finally {
-        // Fecha o EntityManager sempre ao final
-        if (entityManager.isOpen()) {
-            entityManager.close();
-        }
-    }
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed

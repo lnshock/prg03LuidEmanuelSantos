@@ -14,14 +14,11 @@
      * @author luids
      */
     public class Cliente extends Pessoa implements Autenticavel {
-
-
-
          //Construtor sem parametros
         public Cliente() {
             
         }
-        //Construtor com parametros
+       //Construtor com parametros
           public Cliente(String nome, String cpf, String login, String senha) {
             setNome(nome);
             setCpf(cpf);
@@ -43,7 +40,4 @@
            return "Cliente: " + login;
         }
         
- 
-
-
     }

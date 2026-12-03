@@ -198,7 +198,9 @@ public class TelaDeCadastro extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-
+       
+        //Estou aplicando as atividades somente nos arquivos da classe "livro"
+        Cliente cliente = new Cliente();
         String nome = txtNomeCompleto.getText();
         String telefone = txtTelefone.getText();
         String login = txtLogin.getText();

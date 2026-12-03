@@ -4,6 +4,7 @@
  */
 package br.com.ifba.livro.entity;
 
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -17,7 +18,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "livros")
-public class Livro {
+public class Livro extends PersistenceEntity{
     //Somente o isbn deve ser unique = true, pois cada livro tem um isbn proprio
     @Column(name = "nome", nullable = false, unique = false)
     private String nome ;
@@ -29,9 +30,7 @@ public class Livro {
     private long valor;
     @Column(name = "quantidade", nullable = false, unique = false)
     private int quantidade;
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+   
     
     public Livro (String nome, String isbn, String escritor, Long valor){
         this.isbn = isbn;
@@ -85,13 +84,4 @@ public class Livro {
         return valor;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
-    
-    
 }
