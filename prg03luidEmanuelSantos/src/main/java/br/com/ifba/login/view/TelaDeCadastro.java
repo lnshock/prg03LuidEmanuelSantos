@@ -3,13 +3,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package br.com.ifba.login.view;
-import javax.swing.JOptionPane;
-import br.com.ifba.pessoa.validar.ValidarPessoa;
+
+import br.com.ifba.cliente.controller.ClienteIController;
 import br.com.ifba.cliente.entity.Cliente;
+import br.com.ifba.cliente.exception.NegocioException;
+import br.com.ifba.pessoa.entity.GeneroPessoa;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import br.com.ifba.pessoa.entity.GeneroPessoa;
-
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -17,15 +18,13 @@ import br.com.ifba.pessoa.entity.GeneroPessoa;
  */
 public class TelaDeCadastro extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDeCadastro.class.getName());
+   private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDeCadastro.class.getName());
+    private final ClienteIController controller;
 
-    /**
-     * Creates new form TelaDeCadastro
-     */
-    public TelaDeCadastro() {
+    public TelaDeCadastro(ClienteIController controller) {
+        this.controller = controller;
         initComponents();
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -198,105 +197,38 @@ public class TelaDeCadastro extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+   // Coleta dados da tela, monta o objeto e encaminha ao controller
+        String generoTexto = txtGenero.getText().trim().toUpperCase();
+        GeneroPessoa genero = GeneroPessoa.valueOf(generoTexto);
+        Date dataSelecionada = (Date) spnDataDeNascimento.getValue();
+        String dataNascimento = dataSelecionada != null
+                ? new SimpleDateFormat("dd/MM/yyyy").format(dataSelecionada)
+                : "";
 
-        String nome = txtNomeCompleto.getText();
-        String telefone = txtTelefone.getText();
-        String login = txtLogin.getText();
-        String textoDigitado = txtGenero.getText().toUpperCase().trim(); // toUpperCase evita problemas com maiúsculas/minúsculas
-        GeneroPessoa genero = GeneroPessoa.valueOf(textoDigitado);
-        String email = txtEmail.getText();
-        String cpf = txtCpf.getText();
-        String dataNascimento = spnDataDeNascimento.toString();
-        String senha = txtSenha.getText();
-        String confirmarSenha = txtConfirmaSenha.getText();
-        //Pegando todas os dados informados na tela de cadastro
-        ValidarPessoa.cpfComLetra(cpf);//Verificando se há letra no cpf informado      
-        ValidarPessoa.senhaNumCaracteres(senha);//Verificando se o num de caracteres é maior que 8
-        
-         if(ValidarPessoa.campoVazio(nome, telefone, login, genero, email, cpf, dataNascimento, senha, confirmarSenha)){
-             JOptionPane.showMessageDialog(null, "Preencha todos os campos!", "Campos vazios", JOptionPane.ERROR_MESSAGE);
-           //Verificando se há campos vazios e mostrnado mensagem de erro, caso haja campos vazios    
-          } else{
-             if (!ValidarPessoa.cpfComLetra(cpf)){
-             JOptionPane.showMessageDialog(null, "Cpf deve conter apenas números", "Erro", JOptionPane.ERROR_MESSAGE);
-             }
-             else{
-              if (ValidarPessoa.senhaNumCaracteres(senha)){
-              JOptionPane.showMessageDialog(null, "A senha deve conter no minimo 8 caracteres", "Erro", JOptionPane.ERROR_MESSAGE);
-              } 
-               else{
-             //Verifica se a palavra no campo login é uma das palavras proibidas
-           if (ValidarPessoa.contemPalavraProibida(login)){
-                //Mostra uma mensagem de erro se for uma palavra proibida
-                  JOptionPane.showMessageDialog(null, "Login contem palavra nao permitida", "Erro",
-                  JOptionPane.ERROR_MESSAGE);
-           }
-           else{
-              
-               if (!senha.equals(confirmarSenha)){
-                 JOptionPane.showMessageDialog(null, "As senha nao coincidem", "Erro",
-                 JOptionPane.ERROR_MESSAGE); 
-             //Verificando se as senhas informadas são iguais se não imprime a mensagem de erro
-          }
-                else{
-                  //Instacia um objeto do tipo Usuario com parametros para o construtor 
-                  Cliente usuario = new Cliente(nome,cpf,login,senha); 
-                  //Coleta as informações dadas na tela de cadastro
-                   usuario.setCpf(cpf);
-                   //pegando data de nascimento
-                   Date dataSelecionada = (Date) spnDataDeNascimento.getValue();  
-                   //Definindo o formato para pegar so dia, mês e ano
-                   SimpleDateFormat formatador = new SimpleDateFormat("dd/MM/yyyy");
-                   //Convertendo data para String
-                   String dataEmTexto = formatador.format(dataSelecionada);
-                   usuario.setDataNascimento(dataEmTexto);
-                   usuario.setEmail(email);
-                   usuario.setGenero(genero);
-                   usuario.setLogin(login);
-                   usuario.setNome(nome);
-                   usuario.setSenha(senha);
-                   usuario.setTelefone(telefone);
-                   usuario.cadastrar(usuario);
-                   
-                  JOptionPane.showMessageDialog(null, "Nome:" + usuario.getNome() + " cpf: "+ usuario.getCpf()+ 
-                  " Login: "+ usuario.getLogin() + " Senha: " + usuario.getSenha(),"Sucesso", JOptionPane.INFORMATION_MESSAGE);
-                     dispose();
-                    //Se as senhas forem iguais, uma mensagem de confirmação e mostrada e a tela é fechada   
-               }
-           }
-         }
-             }
-            }
-         
-        
-          
-            
+        Cliente cliente = new Cliente(
+                txtNomeCompleto.getText().trim(),
+                txtCpf.getText().trim(),
+                txtLogin.getText().trim(),
+                new String(txtSenha.getPassword())
+        );
+        cliente.setTelefone(txtTelefone.getText().trim());
+        cliente.setEmail(txtEmail.getText().trim());
+        cliente.setGenero(genero);
+        cliente.setDataNascimento(dataNascimento);
+
+        try {
+            controller.save(cliente);
+            JOptionPane.showMessageDialog(this, "Salvo!");
+            dispose();
+        } catch (NegocioException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaDeCadastro().setVisible(true));
-    }
+   
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;

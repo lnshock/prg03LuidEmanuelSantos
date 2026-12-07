@@ -3,10 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package br.com.ifba.login.view;
+
+import br.com.ifba.cliente.InicializadorCliente;
+import br.com.ifba.cliente.controller.ClienteIController;
 import br.com.ifba.cliente.entity.Cliente;
 import br.com.ifba.funcionario.entity.Funcionario;
 import javax.swing.JOptionPane;
-
 /**
  *
  * @author luids
@@ -14,11 +16,15 @@ import javax.swing.JOptionPane;
 public class TelaDeLogin extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDeLogin.class.getName());
-
+    private ClienteIController clienteController;
     /**
      * Creates new form Tela
      */
     public TelaDeLogin() {
+        initComponents();
+    }
+    public TelaDeLogin(ClienteIController clienteController) {
+        this.clienteController = clienteController;
         initComponents();
     }
 
@@ -171,20 +177,25 @@ public class TelaDeLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEntrarActionPerformed
 
     private void lblCadastreseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCadastreseMouseClicked
-        TelaDeCadastro telaDecadastro = new TelaDeCadastro(); /*Instancia um objeto
-        do tipo TelaDeLogin*/
+     if (clienteController == null) {
+            JOptionPane.showMessageDialog(this, "Controller de cliente não foi injetado.", "Erro", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        TelaDeCadastro telaDecadastro = new TelaDeCadastro(clienteController); /*Instancia um objeto
+        do tipo TelaDeCadastro*/
         telaDecadastro.setVisible(true);
         //Mostra a tela de cadastro que foi instanciada
+    
     }//GEN-LAST:event_lblCadastreseMouseClicked
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
+       /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+- For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
@@ -199,7 +210,8 @@ public class TelaDeLogin extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaDeLogin().setVisible(true));
+        ClienteIController controller = InicializadorCliente.criarController();
+        java.awt.EventQueue.invokeLater(() -> new TelaDeLogin(controller).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

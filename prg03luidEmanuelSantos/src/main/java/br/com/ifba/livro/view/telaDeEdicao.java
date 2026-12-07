@@ -11,7 +11,6 @@ import br.com.ifba.livro.entity.Livro;
 import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
 import br.com.ifba.livro.exception.LivroNaoEncontradoException;
 import br.com.ifba.livro.exception.PersistenciaException;
-import jakarta.persistence.EntityManager;
 import javax.swing.JOptionPane;
 
 /**

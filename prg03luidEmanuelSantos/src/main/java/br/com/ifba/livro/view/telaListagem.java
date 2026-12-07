@@ -2,14 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
+
 package br.com.ifba.livro.view;
 
-import br.com.ifba.infrastructure.util.JPAUtil;
+import br.com.ifba.livro.controller.LivroIController;
 import br.com.ifba.livro.dao.LivroDao;
 import br.com.ifba.livro.entity.Livro;
 import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
 import br.com.ifba.livro.exception.PersistenciaException;
-import jakarta.persistence.EntityManager;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -26,119 +26,107 @@ public class telaListagem extends javax.swing.JFrame {
     /**
      * Creates new form TelaListagem
      */
-    public telaListagem() {
+    private final LivroIController controller;
+    private final LivroDao livroDao = new LivroDao();
+    private List<Livro> livrosCarregados;
+
+    public telaListagem(LivroIController controller) {
+        this.controller = controller;
         initComponents();
         carregarLivros();
-        
     }
- // Guarda a instância do DAO e a lista de livros carregados
-private final LivroDao livroDao = new LivroDao();
-private List<Livro> livrosCarregados;
 
-public void carregarLivros() {
-    try {
-        // Busca todos os livros cadastrados usando o DAO
-        livrosCarregados = livroDao.findAll();
+    public void carregarLivros() {
+        try {
+            livrosCarregados = livroDao.findAll();
 
-        // Limpa e preenche a tabela com os livros retornados
-        DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
-        modelo.setRowCount(0);
-        for (Livro livro : livrosCarregados) {
-            modelo.addRow(new Object[]{
-                livro.getNome(),
-                livro.getEscritor(),
-                livro.getIsbn(),
-                livro.getValor()
-            });
+            DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
+            modelo.setRowCount(0);
+            for (Livro livro : livrosCarregados) {
+                modelo.addRow(new Object[]{
+                    livro.getNome(),
+                    livro.getEscritor(),
+                    livro.getIsbn(),
+                    livro.getValor()
+                });
+            }
+            atualizarBotoesLinha();
+        } catch (PersistenciaException ex) {
+            JOptionPane.showMessageDialog(null, "Erro ao carregar livros: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
-        // Habilita ou desabilita os botões conforme a quantidade de linhas
-        atualizarBotoesLinha();
-    } catch (PersistenciaException ex) {
-        // Exibe mensagem caso ocorra falha ao consultar os dados
-        JOptionPane.showMessageDialog(null, "Erro ao carregar livros: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
-}
 
-// Abre a tela de edição usando a linha selecionada diretamente na tabela
-public void abrirTelaEdicaoSelecionada() {
-    int linha = tabLivros.getSelectedRow();
-    if (linha >= 0) {
-        String isbn = tabLivros.getValueAt(linha, 2).toString();
-        telaDeEdicao tela = new telaDeEdicao(isbn);
-        tela.setVisible(true);
+    public void abrirTelaEdicaoSelecionada() {
+        int linha = tabLivros.getSelectedRow();
+        if (linha >= 0) {
+            String isbn = tabLivros.getValueAt(linha, 2).toString();
+            telaDeEdicao tela = new telaDeEdicao(isbn);
+            tela.setVisible(true);
+        }
     }
-}
 
-// Abre a tela de edição pegando o ISBN do livro na posição do botão clicado
-private void editarLivroPorIndice(int indice) {
-        // Garante que o índice é válido na lista carregada
+    private void editarLivroPorIndice(int indice) {
         if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
             return;
         }
 
-        // Recupera o ISBN do livro correspondente à linha/botão clicado
         String isbn = livrosCarregados.get(indice).getIsbn();
         if (isbn == null || isbn.isBlank()) {
             JOptionPane.showMessageDialog(null, "Livro sem ISBN válido para edição.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // Abre a tela de edição e aguarda o fechamento para recarregar a tabela
         telaDeEdicao tela = new telaDeEdicao(isbn);
         tela.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosed(java.awt.event.WindowEvent e) {
-                // Dispara quando a tela de edição é fechada (dispose) para atualizar os dados na listagem
                 carregarLivros();
             }
         });
         tela.setVisible(true);
     }
 
-// Agrupa os botões fixos de editar e remover na ordem das 7 linhas
-private void atualizarBotoesLinha() {
-    javax.swing.JButton[] botoesEditar = {
-        btnEditar1, btnEditar2, btnEditar3, btnEditar4, btnEditar5, btnEditar6, btnEditar7
-    };
-    javax.swing.JButton[] botoesDelete = {
-        btnDelete1, btnDelete2, btnDelete3, btnDelete4, btnDelete5, btnDelete6, btnDelete7
-    };
+    private void atualizarBotoesLinha() {
+        javax.swing.JButton[] botoesEditar = {
+            btnEditar1, btnEditar2, btnEditar3, btnEditar4, btnEditar5, btnEditar6, btnEditar7
+        };
+        javax.swing.JButton[] botoesDelete = {
+            btnDelete1, btnDelete2, btnDelete3, btnDelete4, btnDelete5, btnDelete6, btnDelete7
+        };
 
-    int total = (livrosCarregados != null) ? livrosCarregados.size() : 0;
+        int total = (livrosCarregados != null) ? livrosCarregados.size() : 0;
 
-    for (int i = 0; i < botoesEditar.length; i++) {
-        boolean temLivro = i < total;
-        botoesEditar[i].setEnabled(temLivro);
-        botoesDelete[i].setEnabled(temLivro);
-    }
-}
-private void removerLivroPorIndice(int indice) {
-    if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
-        return;
+        for (int i = 0; i < botoesEditar.length; i++) {
+            boolean temLivro = i < total;
+            botoesEditar[i].setEnabled(temLivro);
+            botoesDelete[i].setEnabled(temLivro);
+        }
     }
 
-    // Pede confirmação antes de excluir o livro selecionado
-    Livro livroSelecionado = livrosCarregados.get(indice);
-    int confirmacao = JOptionPane.showConfirmDialog(
-            this,
-            "Deseja realmente remover o livro \"" + livroSelecionado.getNome() + "\"?",
-            "Confirmar remoção",
-            JOptionPane.YES_NO_OPTION
-    );
+    private void removerLivroPorIndice(int indice) {
+        if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
+            return;
+        }
 
-    if (confirmacao != JOptionPane.YES_OPTION) {
-        return;
-    }
+        Livro livroSelecionado = livrosCarregados.get(indice);
+        int confirmacao = JOptionPane.showConfirmDialog(
+                this,
+                "Deseja realmente remover o livro \"" + livroSelecionado.getNome() + "\"?",
+                "Confirmar remoção",
+                JOptionPane.YES_NO_OPTION
+        );
 
-    try {
-        // Remove o livro via DAO e recarrega a tabela
-        livroDao.delete(livroSelecionado);
-        carregarLivros();
-    } catch (PersistenciaException ex) {
-        // Exibe mensagem caso ocorra falha na exclusão
-        JOptionPane.showMessageDialog(null, "Erro ao remover livro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        if (confirmacao != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            livroDao.delete(livroSelecionado);
+            carregarLivros();
+        } catch (PersistenciaException ex) {
+            JOptionPane.showMessageDialog(null, "Erro ao remover livro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }
-}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -405,8 +393,8 @@ private void removerLivroPorIndice(int indice) {
     }//GEN-LAST:event_btnPesquisarActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        telaCadastro telaCadastro = new telaCadastro();   
-        telaCadastro.setVisible(true);
+       telaCadastro formCadastro = new telaCadastro(controller);
+        formCadastro.setVisible(true);
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnEditar2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditar2ActionPerformed
@@ -482,7 +470,6 @@ private void removerLivroPorIndice(int indice) {
                 .load();
         flyway.migrate();
         
-        java.awt.EventQueue.invokeLater(() -> new telaCadastro().setVisible(true));
             try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -496,7 +483,7 @@ private void removerLivroPorIndice(int indice) {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new telaListagem().setVisible(true));
+       
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
