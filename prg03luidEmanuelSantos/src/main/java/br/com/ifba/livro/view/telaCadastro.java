@@ -4,13 +4,10 @@
  */
 package br.com.ifba.livro.view;
 
-import br.com.ifba.infrastructure.util.JPAUtil;
-import br.com.ifba.livro.dao.LivroDao;
-import br.com.ifba.livro.dao.LivroIDao;
+import br.com.ifba.cliente.exception.NegocioException;
+import br.com.ifba.livro.controller.LivroIController;
 import br.com.ifba.livro.entity.Livro;
-import br.com.ifba.livro.exception.PersistenciaException;
-import jakarta.persistence.EntityManager;
-import org.flywaydb.core.Flyway;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -19,11 +16,12 @@ import org.flywaydb.core.Flyway;
 public class telaCadastro extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(telaCadastro.class.getName());
-     
+    private final LivroIController controller; 
     /**
      * Creates new form telaEdicao
      */
-    public telaCadastro() {
+  public telaCadastro(LivroIController controller) {
+        this.controller = controller;
         initComponents();
     }
 
@@ -108,24 +106,17 @@ public class telaCadastro extends javax.swing.JFrame {
     }//GEN-LAST:event_txtIsbnActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+  // Monta o objeto com os dados da tela e encaminha ao controller
+        long valor = Long.parseLong(txtValor.getText().trim());
+        Livro livro = new Livro(txtNome.getText(), txtIsbn.getText(), txtEscritor.getText(), valor);
         try {
-            // Converte o valor digitado para long e cria o objeto Livro
-            long valor = Long.parseLong(txtValor.getText().trim());
-            Livro livro = new Livro(txtNome.getText(), txtIsbn.getText(), txtEscritor.getText(), valor);
-
-            // Salva usando o DAO específico que herda o save do GenericDao
-            LivroDao livroDao = new LivroDao();
-            livroDao.save(livro);
-
-            javax.swing.JOptionPane.showMessageDialog(this, "Livro cadastrado com sucesso!");
+            controller.save(livro);
+            javax.swing.JOptionPane.showMessageDialog(this, "Salvo!");
             dispose();
-        } catch (PersistenciaException e) {
-            // Exibe erro de persistência lançado pelo DAO
-            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", javax.swing.JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException e) {
-            // Trata caso o campo de valor não tenha um número válido
-            javax.swing.JOptionPane.showMessageDialog(this, "Informe um valor numérico válido.", "Erro", javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (NegocioException e) {
+            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage());
         }
+    
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelatActionPerformed

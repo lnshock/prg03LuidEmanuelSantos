@@ -3,17 +3,14 @@
      * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
      */
     package br.com.ifba.cliente.entity;
-
-
     import br.com.ifba.cliente.interfaces.Autenticavel;
     import br.com.ifba.pessoa.entity.GeneroPessoa;
     import br.com.ifba.pessoa.entity.Pessoa;
     import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+    import jakarta.persistence.GeneratedValue;
+    import jakarta.persistence.GenerationType;
+    import jakarta.persistence.Id;
     import jakarta.persistence.Table;
-
     /**
      *
      * @author luids
@@ -21,9 +18,7 @@ import jakarta.persistence.Id;
     @Entity
     @Table(name = "cliente")
     public class Cliente extends Pessoa implements Autenticavel {
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+  
         //Construtor sem parametros
         public Cliente() {
             
@@ -39,15 +34,15 @@ import jakarta.persistence.Id;
          //Modificando a classe herdada de acordo com a necessidade da classe filha
         @Override
         public String numeroDeTrasacoes(){
-             return ("Numero de compras realizadas: "+ transacoesFeitas.size() );
+          return ("Numero de compras realizadas: "+ transacoesFeitas.size() );
         }
-          @Override
-          public String autenticar(String login, String senha) {
+        @Override
+        public String autenticar(String login, String senha) {
           return "Cliente autenticado: " + login;
         }
         @Override
         public  String processar(Autenticavel pessoa, String login, String senha){
-           return "Cliente: " + login;
+          return "Cliente: " + login;
         }
         
  

@@ -5,6 +5,7 @@
 package br.com.ifba.pessoa.entity;
 import br.com.ifba.cliente.interfaces.Autenticavel;
 import br.com.ifba.compra.entity.Compra;
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.Objects;
  *
  * @author luids
  */
-public abstract class Pessoa extends RepositorioPessoaEmMemoria{
+public abstract class Pessoa extends PersistenceEntity {
     private String nome;
     private String cpf;
     private GeneroPessoa genero;
