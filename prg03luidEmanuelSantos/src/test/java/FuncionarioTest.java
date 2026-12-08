@@ -20,7 +20,7 @@ public class FuncionarioTest {
         Funcionario usuario = new Funcionario();
 
         //Act
-        String resultado = usuario.numeroDeTrasacoes();
+        String resultado = usuario.numeroDeTransacoes();
 
         //Assert
         assertEquals("Numero de livros vendidos: 0", resultado);
@@ -34,7 +34,7 @@ public class FuncionarioTest {
         usuario.getTransacoesFeitas().add(new Compra());
 
         //Act
-        String resultado = usuario.numeroDeTrasacoes();
+        String resultado = usuario.numeroDeTransacoes();
 
         //Assert
         assertEquals("Numero de livros vendidos: 2", resultado);

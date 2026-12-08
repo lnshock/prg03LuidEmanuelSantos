@@ -20,7 +20,7 @@ public class ClienteTest {
     @Test
     void deveRetornarTextoComZeroComprasQuandoListaEstiverVazia() {
         Cliente usuario = new Cliente("Luid", "12345678", "login123", "senha123");
-        assertEquals("Numero de compras realizadas: 0", usuario.numeroDeTrasacoes());
+        assertEquals("Numero de compras realizadas: 0", usuario.numeroDeTransacoes());
     }
 
     @Test
@@ -28,6 +28,6 @@ public class ClienteTest {
         Cliente usuario = new Cliente("Luid", "12345678", "login123", "senha123");
         usuario.getTransacoesFeitas().add(new Compra());
         usuario.getTransacoesFeitas().add(new Compra());
-        assertEquals("Numero de compras realizadas: 2", usuario.numeroDeTrasacoes());
+        assertEquals("Numero de compras realizadas: 2", usuario.numeroDeTransacoes());
     }
 }

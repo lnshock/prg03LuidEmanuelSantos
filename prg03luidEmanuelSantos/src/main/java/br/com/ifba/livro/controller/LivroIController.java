@@ -15,4 +15,6 @@ public interface LivroIController {
     Livro findById(Long id);
 
     List<Livro> findAll();
+
+    Livro findByIsbn(String isbn);
 }

@@ -34,7 +34,7 @@ public abstract class Pessoa extends PersistenceEntity {
         return "Bem vindo" + login;
     }
    
-    public  String numeroDeTrasacoes(){
+    public  String numeroDeTransacoes(){
         return ("Numero de transacoes feitas: "+ transacoesFeitas.size() );
     }
   
