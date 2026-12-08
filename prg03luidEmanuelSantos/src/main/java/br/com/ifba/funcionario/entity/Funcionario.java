@@ -14,7 +14,7 @@ import br.com.ifba.pessoa.entity.Pessoa;
 public class Funcionario extends Pessoa implements Autenticavel{
     //Modificando a classe herdada de acordo com a necessidade da classe filha
     @Override
-    public  String numeroDeTrasacoes(){
+    public  String numeroDeTransacoes(){
          return ("Numero de livros vendidos: "+ transacoesFeitas.size() );
     }
 

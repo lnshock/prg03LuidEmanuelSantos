@@ -4,9 +4,8 @@
  */
 package br.com.ifba.livro.view;
 
-import br.com.ifba.infrastructure.util.JPAUtil;
-import br.com.ifba.livro.dao.LivroDao;
-import br.com.ifba.livro.dao.LivroIDao;
+import br.com.ifba.cliente.exception.NegocioException;
+import br.com.ifba.livro.controller.LivroIController;
 import br.com.ifba.livro.entity.Livro;
 import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
 import br.com.ifba.livro.exception.LivroNaoEncontradoException;
@@ -24,15 +23,22 @@ public class telaDeEdicao extends javax.swing.JFrame {
     /**
      * Creates new form telaDeEdicao
      */
-    
-  private String isbnAlvo;     
+  // Depende da abstracao LivroIController em vez de depender de implementacao concreta  
+  private LivroIController controller;  
+  private String isbnLivroEdicao;     
     public telaDeEdicao() {
         initComponents();
     }
 
     public telaDeEdicao(String isbn) {
         initComponents();
-        this.isbnAlvo = isbn != null ? isbn.trim() : null;
+        this.isbnLivroEdicao = isbn != null ? isbn.trim() : null;
+    }
+    // Recebe a abstracao do controller para manter o acoplamento baixo na view
+    public telaDeEdicao(LivroIController controller, String isbn) {
+        this.controller = controller;
+        initComponents();
+        this.isbnLivroEdicao = isbn != null ? isbn.trim() : null;
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -101,37 +107,41 @@ public class telaDeEdicao extends javax.swing.JFrame {
     private void txtNovoValorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNovoValorActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNovoValorActionPerformed
-
+    // Coleta os campos da view e encaminha ao controller para preservar os motivos de mudar de cada camada
     private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
     
-if (this.isbnAlvo == null || this.isbnAlvo.isEmpty()) {
+    if (this.controller == null) {
+            JOptionPane.showMessageDialog(this, "Controller de livro não foi injetado.", "Erro", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (this.isbnLivroEdicao == null || this.isbnLivroEdicao.isEmpty()) {
             JOptionPane.showMessageDialog(this, "ISBN do livro não informado para edição.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         String novoNome = txtNovoNome.getText().trim();
         String novoAutor = txtNovoAutor.getText().trim();
-        String valorTexto = txtNovoValor.getText().trim();
+        String valorInformado = txtNovoValor.getText().trim();
 
-        if (novoNome.isEmpty() || novoAutor.isEmpty() || valorTexto.isEmpty()) {
+        if (novoNome.isEmpty() || novoAutor.isEmpty() || valorInformado.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Preencha novo nome, novo autor e novo valor.", "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         try {
-            long novoValor = Long.parseLong(valorTexto);
-
-            LivroDao livroDao = new LivroDao();
-            Livro livro = livroDao.findByIsbn(this.isbnAlvo);
+            long novoValor = Long.parseLong(valorInformado);
+            // Consulta e atualiza via abstracao do controller sem acoplar a view ao DAO
+            Livro livro = controller.findByIsbn(this.isbnLivroEdicao);
 
             livro.setNome(novoNome);
             livro.setEscritor(novoAutor);
             livro.setValor(novoValor);
-            livroDao.update(livro);
+            controller.update(livro);
 
             JOptionPane.showMessageDialog(this, "Livro atualizado com sucesso!");
             dispose();
-        } catch (IsbnNaoEncontradoException | PersistenciaException e) {
+        } catch (IsbnNaoEncontradoException | LivroNaoEncontradoException | NegocioException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Informe um valor numérico válido.", "Erro", JOptionPane.WARNING_MESSAGE);

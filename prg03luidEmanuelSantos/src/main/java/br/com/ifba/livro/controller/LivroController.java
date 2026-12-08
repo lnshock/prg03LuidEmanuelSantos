@@ -37,4 +37,9 @@ public class LivroController implements LivroIController {
     public List<Livro> findAll() {
         return service.findAll(); // Repassa ao Service
     }
+
+    @Override
+    public Livro findByIsbn(String isbn) {
+        return service.findByIsbn(isbn); // Repassa ao Service
+    }
 }

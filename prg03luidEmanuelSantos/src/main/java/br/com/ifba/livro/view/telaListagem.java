@@ -5,10 +5,12 @@
 
 package br.com.ifba.livro.view;
 
+import br.com.ifba.cliente.exception.NegocioException;
 import br.com.ifba.livro.controller.LivroIController;
-import br.com.ifba.livro.dao.LivroDao;
 import br.com.ifba.livro.entity.Livro;
 import br.com.ifba.livro.exception.IsbnNaoEncontradoException;
+import br.com.ifba.livro.exception.LivroInvalidoException;
+import br.com.ifba.livro.exception.LivroNaoEncontradoException;
 import br.com.ifba.livro.exception.PersistenciaException;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -26,8 +28,8 @@ public class telaListagem extends javax.swing.JFrame {
     /**
      * Creates new form TelaListagem
      */
+    // Depende da abstracao LivroIController em vez de instanciar implementacao concreta de DAO
     private final LivroIController controller;
-    private final LivroDao livroDao = new LivroDao();
     private List<Livro> livrosCarregados;
 
     public telaListagem(LivroIController controller) {
@@ -38,7 +40,7 @@ public class telaListagem extends javax.swing.JFrame {
 
     public void carregarLivros() {
         try {
-            livrosCarregados = livroDao.findAll();
+            livrosCarregados = controller.findAll();
 
             DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
             modelo.setRowCount(0);
@@ -60,23 +62,23 @@ public class telaListagem extends javax.swing.JFrame {
         int linha = tabLivros.getSelectedRow();
         if (linha >= 0) {
             String isbn = tabLivros.getValueAt(linha, 2).toString();
-            telaDeEdicao tela = new telaDeEdicao(isbn);
+            telaDeEdicao tela = new telaDeEdicao(controller,isbn);
             tela.setVisible(true);
         }
     }
 
-    private void editarLivroPorIndice(int indice) {
-        if (livrosCarregados == null || indice < 0 || indice >= livrosCarregados.size()) {
+    private void editarLivroPorIndice(int indiceLivro) {
+        if (livrosCarregados == null || indiceLivro < 0 || indiceLivro >= livrosCarregados.size()) {
             return;
         }
 
-        String isbn = livrosCarregados.get(indice).getIsbn();
+        String isbn = livrosCarregados.get(indiceLivro).getIsbn();
         if (isbn == null || isbn.isBlank()) {
             JOptionPane.showMessageDialog(null, "Livro sem ISBN válido para edição.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        telaDeEdicao tela = new telaDeEdicao(isbn);
+        telaDeEdicao tela = new telaDeEdicao(controller,isbn);
         tela.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosed(java.awt.event.WindowEvent e) {
@@ -121,9 +123,9 @@ public class telaListagem extends javax.swing.JFrame {
         }
 
         try {
-            livroDao.delete(livroSelecionado);
+            controller.delete(livroSelecionado);
             carregarLivros();
-        } catch (PersistenciaException ex) {
+        } catch (LivroInvalidoException |PersistenciaException ex) {
             JOptionPane.showMessageDialog(null, "Erro ao remover livro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -365,28 +367,28 @@ public class telaListagem extends javax.swing.JFrame {
           // Pega o ISBN digitado sem espaços extras nas pontas
         String isbn = txtPesquisar.getText().trim();
 
-        // Se estiver vazio, recarrega todos os livros na tabela
+        // Restaura a lista completa quando a busca está vazia para não manter o resultado de uma pesquisa anterior
         if (isbn.isEmpty()) {
             carregarLivros();
             return;
         }
 
         try {
-            // Busca o livro pelo ISBN usando o DAO
-            Livro encontrado = livroDao.findByIsbn(isbn);
+            // Busca o livro pelo ISBN usando a abstração do controller
+            Livro livroEncontrado = controller.findByIsbn(isbn);
 
             // Atualiza a lista e exibe apenas o livro encontrado na tabela
-            livrosCarregados = List.of(encontrado);
+            livrosCarregados = List.of(livroEncontrado);
             DefaultTableModel modelo = (DefaultTableModel) tabLivros.getModel();
             modelo.setRowCount(0);
             modelo.addRow(new Object[]{
-                encontrado.getNome(),
-                encontrado.getEscritor(),
-                encontrado.getIsbn(),
-                encontrado.getValor()
+                livroEncontrado.getNome(),
+                livroEncontrado.getEscritor(),
+                livroEncontrado.getIsbn(),
+                livroEncontrado.getValor()
             });
             atualizarBotoesLinha();
-        } catch (IsbnNaoEncontradoException | PersistenciaException ex) {
+        } catch (IsbnNaoEncontradoException | LivroInvalidoException | LivroNaoEncontradoException | PersistenciaException ex) {
             // Exibe mensagem caso o ISBN não exista ou ocorra erro na consulta
             JOptionPane.showMessageDialog(null, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }

@@ -7,8 +7,10 @@ import br.com.ifba.livro.exception.LivroInvalidoException;
 import br.com.ifba.livro.exception.LivroNaoEncontradoException;
 import java.util.List;
 
+// Camada de service: concentra as regras de negocio e tem motivo proprio para mudar quando elas mudam
 public class LivroService implements LivroIService {
 
+    // Depende da abstracao LivroIDao e recebe a implementacao pelo construtor
     private final LivroIDao dao;
 
     public LivroService(LivroIDao dao) {
@@ -28,6 +30,7 @@ public class LivroService implements LivroIService {
             throw new LivroInvalidoException("Livro ou ID inválido para atualização.");
         }
         validarLivro(livro);
+        // Exclui o proprio registro para nao acusar duplicidade ao manter o mesmo ISBN
         validarIsbnUnico(livro.getIsbn(), livro.getId());
         return dao.update(livro);
     }
@@ -57,6 +60,19 @@ public class LivroService implements LivroIService {
         return dao.findAll();
     }
 
+    @Override
+    public Livro findByIsbn(String isbn) {
+        if (isbn == null || isbn.isBlank()) {
+            throw new LivroInvalidoException("ISBN do livro é obrigatório.");
+        }
+        Livro encontrado = dao.findByIsbn(isbn.trim());
+        if (encontrado == null) {
+            throw new LivroNaoEncontradoException("Livro não encontrado para o ISBN informado.");
+        }
+        return encontrado;
+    }
+
+    // Regra de negocio centralizada no Service para nao vazar para a tela nem para o DAO
     private void validarLivro(Livro livro) {
         if (livro == null) {
             throw new LivroInvalidoException("Os dados do livro são obrigatórios.");
@@ -78,10 +94,11 @@ public class LivroService implements LivroIService {
         }
     }
 
-    private void validarIsbnUnico(String isbn, Long idAtual) {
+    // Regra de negocio de unicidade do ISBN separada do acesso a dados do DAO
+    private void validarIsbnUnico(String isbn, Long idLivroAtual) {
         Livro existente = dao.findByIsbn(isbn);
-        if (existente != null && (idAtual == null || !existente.getId().equals(idAtual))) {
+        if (existente != null && (idLivroAtual == null || !existente.getId().equals(idLivroAtual))) {
             throw new IsbnDuplicadoException("Já existe um livro cadastrado com este ISBN.");
         }
     }
-}
+}   

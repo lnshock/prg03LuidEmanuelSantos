@@ -33,7 +33,7 @@
         }
          //Modificando a classe herdada de acordo com a necessidade da classe filha
         @Override
-        public String numeroDeTrasacoes(){
+        public String numeroDeTransacoes(){
           return ("Numero de compras realizadas: "+ transacoesFeitas.size() );
         }
         @Override
